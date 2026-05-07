@@ -1,0 +1,68 @@
+services:
+  game_service:
+    build: ./backend/game_service
+    ports:
+      - "8001:8001"
+    depends_on:
+      - postgres
+      - mongo
+
+  user_service:
+    build: ./backend/user_service
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://myuser:mypassword@postgres:5432/userdb
+      - SECRET_KEY=supersecretkey
+    depends_on:
+      - postgres
+
+  leaderboard_service:
+    build: ./backend/leaderboard_service
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql://myuser:mypassword@postgres:5432/leaderboarddb
+    depends_on:
+      - postgres
+
+  gallery_service:
+    build: ./backend/gallery_service
+    ports:
+      - "8003:8003"
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/gallerydb
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - game_service
+      - user_service
+      - leaderboard_service
+      - gallery_service
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: userdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  postgres_data:
+  mongo_data:

@@ -1,0 +1,8 @@
+puzzbuzz/
+  frontend/
+  backend/
+    game_service/
+    user_service/
+    leaderboard_service/
+    gallery_service/
+  docker-compose.yml
