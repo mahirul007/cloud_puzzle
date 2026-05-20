@@ -95,16 +95,7 @@ function renderPuzzle(data, rotationEnabled) {
       piece.setAttribute("data-rotation", randomRotation);
     } else { piece.setAttribute("data-rotation", 0); }
 
-    piece.addEventListener("dragstart", dragStart);
-    piece.addEventListener("dragover", dragOver);
-    piece.addEventListener("drop", dropPiece);
-    piece.addEventListener("dblclick", () => {
-      let currentRotation = parseInt(piece.getAttribute("data-rotation"));
-      currentRotation = (currentRotation + 90) % 360;
-      piece.style.transform = `rotate(${currentRotation}deg)`;
-      piece.setAttribute("data-rotation", currentRotation);
-      checkCompletion();
-    });
+    attachPieceEvents(piece);
 
     board.appendChild(piece);
   });
@@ -121,11 +112,12 @@ function dropPiece(e) {
     const targetClone = this.cloneNode(true);
     draggedPiece.replaceWith(targetClone);
     this.replaceWith(draggedClone);
-    rebindEvents(draggedClone); rebindEvents(targetClone);
+    attachPieceEvents(draggedClone); 
+    attachPieceEvents(targetClone);
     checkCompletion();
   }
 }
-function rebindEvents(piece) {
+function attachPieceEvents(piece) {
   piece.addEventListener("dragstart", dragStart);
   piece.addEventListener("dragover", dragOver);
   piece.addEventListener("drop", dropPiece);
@@ -170,9 +162,8 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
   try {
-    const response = await fetch("http://127.0.0.1:8000/register?username=" + username + "&password=" + password, {
-      method: "POST"
-    });
+    const url = `http://127.0.0.1:8000/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+    const response = await fetch(url, { method: "POST" });
     const data = await response.json();
     document.getElementById("authMessage").textContent = data.message || data.detail;
   } catch (err) {
@@ -184,9 +175,11 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
 document.getElementById("loginBtn").addEventListener("click", async () => {
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
+  
   const formData = new URLSearchParams();
   formData.append("username", username);
   formData.append("password", password);
+
   try {
     const response = await fetch("http://127.0.0.1:8000/login", {
       method: "POST",
