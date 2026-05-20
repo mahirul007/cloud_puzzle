@@ -4,8 +4,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=sqlite:///./users.db
-      - SECRET_KEY=supersecretkey
+      - DATABASE_URL=sqlite:///./users.db # This will create users.db inside the container
+      - SECRET_KEY=a_very_long_and_secure_secret_key_for_jwt_signing_32_chars
+    volumes:
+      - user_data:/app # This persists the sqlite file on your host machine
 
   game-service:
     build: ./backend/game_service
@@ -19,3 +21,6 @@ services:
     depends_on:
       - user-service
       - game-service
+
+volumes:
+  user_data:

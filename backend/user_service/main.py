@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException
+from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy import Column, Integer, String, create_engine
@@ -12,6 +13,10 @@ import os
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./users.db")
 SECRET_KEY = os.getenv("SECRET_KEY", "supersecretkey")
 ALGORITHM = "HS256"
+
+class UserCreate(BaseModel):
+    username: str
+    password: str
 
 Base = declarative_base()
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if "sqlite" in DATABASE_URL else {})
@@ -67,11 +72,14 @@ app.add_middleware(
 )
 
 @app.post("/register")
-def register(username: str, password: str, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.username == username).first()
+def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    if not user_data.username or not user_data.password:
+        raise HTTPException(status_code=400, detail="Username and password are required")
+        
+    user = db.query(User).filter(User.username == user_data.username).first()
     if user:
         raise HTTPException(status_code=400, detail="Username already exists")
-    new_user = User(username=username, hashed_password=hash_password(password))
+    new_user = User(username=user_data.username, hashed_password=hash_password(user_data.password))
     db.add(new_user)
     db.commit()
     db.refresh(new_user)

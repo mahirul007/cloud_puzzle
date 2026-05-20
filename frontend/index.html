@@ -9,12 +9,16 @@
 <body>
   <header>
     <h1>PuzzBuzz 🧩</h1>
-    <div id="auth-controls">
-      <input type="text" id="username" placeholder="Username">
-      <input type="password" id="password" placeholder="Password">
-      <button id="registerBtn">Register</button>
-      <button id="loginBtn">Login</button>
-      <span id="loggedUser"></span>
+    <div id="authControls">
+      <div id="authInputs">
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button id="registerBtn">Register</button>
+        <button id="loginBtn">Login</button>
+      </div>
+      <button id="logoutBtn" style="display: none;">Logout</button>
+      <span id="loggedInUserDisplay" style="display: none;"></span>
+      <p id="authMessage"></p>
     </div>
   </header>
 

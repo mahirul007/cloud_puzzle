@@ -1,12 +1,14 @@
 let timerInterval = null;
 let seconds = 0;
 const timerDisplay = document.getElementById("timer");
-const completionMessage = document.getElementById("completionMessage");
+// Version log to verify deployment
+console.log("PuzzBuzz script.js Version: 1.0.5");
+const completionMessage = document.getElementById("completionMessage"); // Assuming this exists in HTML
 
 let lastFile = null;
 let lastDifficulty = null;
 let lastRotationEnabled = null;
-let authToken = null;
+let authToken = localStorage.getItem("authToken"); // Initialize from localStorage
 
 // Timer Functions 
 function startTimer() {
@@ -157,24 +159,78 @@ function fireCrackers() {
     if (Date.now() < end) requestAnimationFrame(frame);
   }());
 }
+
+// Function to update UI based on authentication status
+function updateAuthUI() {
+  const registerBtn = document.getElementById("registerBtn");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const loggedInUserDisplay = document.getElementById("loggedInUserDisplay");
+  const authInputs = document.getElementById("authInputs");
+  const authMessage = document.getElementById("authMessage");
+
+  if (authToken) {
+    if (authInputs) authInputs.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+    loggedInUserDisplay.style.display = "inline-block";
+    
+    try {
+      const payload = JSON.parse(atob(authToken.split('.')[1]));
+      loggedInUserDisplay.textContent = `Logged in as: ${payload.sub}`;
+    } catch (e) {
+      loggedInUserDisplay.textContent = "✅ Active Session"; // Fallback if token is malformed
+    }
+    if (authMessage.textContent.includes("Logged out")) authMessage.textContent = "";
+  } else {
+    if (authInputs) authInputs.style.display = "block";
+    logoutBtn.style.display = "none";
+    loggedInUserDisplay.style.display = "none";
+    loggedInUserDisplay.textContent = "";
+  }
+}
+
+// Logout function
+function logout() {
+  authToken = null;
+  localStorage.removeItem("authToken");
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("authMessage").textContent = "Logged out successfully.";
+  updateAuthUI();
+}
+
 // Authentication
-document.getElementById("registerBtn").addEventListener("click", async () => {
+document.getElementById("registerBtn").addEventListener("click", async (e) => {
+  e.preventDefault();
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
+  if (!username || !password) { alert("Please enter both username and password"); return; }
+
   try {
-    const url = `http://127.0.0.1:8000/register?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
-    const response = await fetch(url, { method: "POST" });
+    // Ensure NO query parameters are in this URL string
+    const response = await fetch("http://127.0.0.1:8000/register", { 
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    
     const data = await response.json();
-    document.getElementById("authMessage").textContent = data.message || data.detail;
+    if (response.ok) {
+        document.getElementById("authMessage").textContent = "✅ Registered! Please login.";
+    } else {
+        document.getElementById("authMessage").textContent = "❌ " + (data.detail || "Registration failed");
+    }
   } catch (err) {
     document.getElementById("authMessage").textContent = "❌ Registration failed";
     console.error("Register error:", err);
   }
 });
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
+document.getElementById("loginBtn").addEventListener("click", async (e) => {
+  e.preventDefault();
   const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
+  if (!username || !password) { alert("Please enter both username and password"); return; }
   
   const formData = new URLSearchParams();
   formData.append("username", username);
@@ -189,7 +245,9 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
     const data = await response.json();
     if (data.access_token) {
       authToken = data.access_token;
-      document.getElementById("authMessage").textContent = `✅ Logged in as ${username}`;
+      localStorage.setItem("authToken", authToken); // Store token in localStorage
+      document.getElementById("authMessage").textContent = ""; 
+      updateAuthUI(); // Update UI after successful login
     } else {
       document.getElementById("authMessage").textContent = data.detail || "Login failed";
     }
@@ -197,6 +255,15 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
     document.getElementById("authMessage").textContent = "❌ Login error";
     console.error("Login error:", err);
   }
+});
+
+// Event listener for logout button (assuming it exists in HTML)
+document.addEventListener("DOMContentLoaded", () => {
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", logout);
+  }
+  updateAuthUI(); // Call on page load to set initial UI state
 });
 
 // Leaderboard
