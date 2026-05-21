@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PuzzBuzz</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>PuzzBuzz 🧩</h1>
+    <div id="auth-controls">
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button id="registerBtn">Register</button>
+      <button id="loginBtn">Login</button>
+      <div id="authMessage" style="margin-top: 5px; font-size: 0.9em;"></div>
+      <span id="loggedUser"></span>
+    </div>
+  </header>
+
+  <section id="upload-section">
+    <input type="file" id="imageUpload" accept="image/*">
+    <label for="difficulty">Difficulty:</label>
+    <select id="difficulty">
+      <option value="9">Easy (3x3)</option>
+      <option value="16" selected>Medium (4x4)</option>
+      <option value="25">Hard (5x5)</option>
+      <option value="36">Expert (6x6)</option>
+    </select>
+    <label><input type="checkbox" id="rotationOption"> Enable Rotation</label>
+    <button id="generatePuzzle">Generate Puzzle</button>
+  </section>
+
+  <section id="timer-section">
+    <span id="timer">00:00</span>
+    <button id="pauseBtn">Pause</button>
+    <button id="resumeBtn">Resume</button>
+    <button id="newGameBtn">New Game</button> 
+  </section>
+
+  <section id="game-container">
+    <div id="preview">
+      <h3>Preview</h3>
+      <img id="previewImage" src="images/preview_icon.jpg" alt="Preview">
+    </div>
+    <div id="puzzle-section">
+      <div id="puzzleBoard"></div>
+    </div>
+  </section>
+
+  <section id="completion-section">
+    <h2 id="completionMessage"></h2>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
